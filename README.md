@@ -1,3 +1,19 @@
+<p align="center">
+  <img src="docs/brand/coineasy-logo-oct.svg" alt="CoinEasy" width="280">
+</p>
+
+# CoinEasy Channel Forwarder · 코인이지 채널 포워더
+
+**한국어** · **English**
+
+클라이언트 공지를 @coiniseasy로 포워드하는 봇입니다. 소스 채널은 이 README에 적힌 대로 Wallet V KR, Squid KR, Yellow KR, OriginTrail KR, Babylon, 마당입니다.
+
+Forwards client announcements to @coiniseasy. Source channels listed in this README: Wallet V KR, Squid KR, Yellow KR, OriginTrail KR, Babylon, and Madang.
+
+[웹사이트](https://www.coineasy.xyz/) · [인사이트](https://insights.coineasy.xyz/) · [배우기](https://learn.coineasy.xyz/) · [X](https://x.com/Coiniseasy) · [텔레그램](https://t.me/coiniseasy) · [YouTube](https://www.youtube.com/@CoinEasy)
+
+---
+
 # CoinEasy Channel Forwarder Bot
 
 Wallet V KR / Squid KR / Yellow KR / OriginTrail KR / Babylon / Madang 채널의 새 공지를 **@coiniseasy** 로 자동 포워딩합니다.
