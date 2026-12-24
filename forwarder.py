@@ -23,6 +23,7 @@ from ot_cross_drop import register as register_ot
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    stream=sys.stdout,
 )
 logger = logging.getLogger("forwarder")
 
