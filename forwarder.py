@@ -16,6 +16,7 @@ from telethon import TelegramClient, events
 from telethon.errors import FloodWaitError, AuthKeyDuplicatedError
 from telethon.sessions import StringSession
 
+from dedup_guard import DuplicateForwardGuard
 from ot_cross_drop import register as register_ot
 
 # ---------- Logging ----------
@@ -73,6 +74,10 @@ ALBUM_FLUSH_DELAY = 2.5  # seconds to wait for sibling album messages
 _album_buffers: dict[int, list] = defaultdict(list)
 _album_tasks: dict[int, asyncio.Task] = {}
 _album_lock = asyncio.Lock()
+_dedup_guard = DuplicateForwardGuard(
+    state_path=os.getenv("FORWARDER_DEDUP_PATH", "/tmp/coineasy_forwarder_dedup.json")
+)
+_dedup_lock = asyncio.Lock()
 
 
 async def _forward_messages(messages, source_name):
@@ -131,6 +136,20 @@ async def _forward_messages(messages, source_name):
             )
 
 
+async def _forward_if_new(messages, source_name) -> bool:
+    """Forward messages only if not seen within the 24h dedup window."""
+    async with _dedup_lock:
+        reason = _dedup_guard.is_duplicate(messages, source_name)
+        if reason is not None:
+            logger.info(
+                f"⏭ Skipped 24h duplicate forward ({reason}) from @{source_name}"
+            )
+            return False
+        await _forward_messages(messages, source_name)
+        _dedup_guard.record(messages, source_name)
+        return True
+
+
 async def _flush_album(group_id: int, source_name: str):
     """Wait briefly for more album siblings, then forward the collected batch."""
     try:
@@ -141,7 +160,7 @@ async def _flush_album(group_id: int, source_name: str):
         if not messages:
             return
         try:
-            await _forward_messages(messages, source_name)
+            await _forward_if_new(messages, source_name)
         except FloodWaitError as e:
             logger.warning(f"FloodWait: sleeping {e.seconds}s")
             await asyncio.sleep(e.seconds + 1)
@@ -168,7 +187,7 @@ async def handler(event):
                     )
             return
 
-        await _forward_messages([event.message], source_name)
+        await _forward_if_new([event.message], source_name)
 
     except FloodWaitError as e:
         logger.warning(f"FloodWait: sleeping {e.seconds}s")
